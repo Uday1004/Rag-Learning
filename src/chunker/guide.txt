@@ -1,0 +1,6 @@
+Start with make_chuks.py file - this is first, which is helper
+
+then second - fixed_size_chunks.py and sentence_chunks.py
+then third - understand the paragraph chuking "\n\n" splitter
+
+the fourt one is **recursive** - very important

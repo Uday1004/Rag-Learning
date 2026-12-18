@@ -1,0 +1,16 @@
+python -c "import sqlite3; c=sqlite3.connect('data/chroma/chroma.sqlite3'); print(c.execute('SELECT COUNT(*) FROM embeddings').fetchall())"
+
+
+-- 1. Kaunsi collections hain
+SELECT name FROM collections;
+
+-- 2. Kitne chunks hain  → 148
+SELECT COUNT(*) FROM embeddings;
+
+-- 3. Chunk IDs dekho
+SELECT embedding_id FROM embeddings LIMIT 5;
+
+-- 4. Ek chunk ka metadata
+SELECT m.key, m.string_value, m.int_value
+FROM embeddings e JOIN embedding_metadata m ON e.id = m.id
+WHERE e.embedding_id = 'report.pdf::11::0';

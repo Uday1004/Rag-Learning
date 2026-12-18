@@ -1,0 +1,39 @@
+[
+  {"question": "When is salary paid?",
+   "expected": [{"source": "report.pdf", "page": 6}, {"source": "report.docx"}]},
+
+  {"question": "What is the notice period for a G3 Senior employee?",
+   "expected": [{"source": "report.pdf", "page": 11}, {"source": "report.docx"}]},
+
+  {"question": "Is Diwali a company holiday?",
+   "expected": [{"source": "report.pdf", "page": 5}, {"source": "report.docx"}]},
+
+  {"question": "What time can employees start their day?",
+   "expected": [{"source": "report.pdf", "page": 3}, {"source": "report.docx"}]},
+
+  {"question": "In which city was Sunrise Software founded?",
+   "expected": [{"source": "report.pdf", "page": 2}, {"source": "report.docx"}]},
+
+  {"question": "How many days of earned leave can be carried forward?",
+   "expected": [{"source": "report.pdf", "page": 4}, {"source": "report.docx"}]},
+
+  {"question": "Who approves business travel?",
+   "expected": [{"source": "report.pdf", "page": 9}, {"source": "report.docx"}]},
+
+  {"question": "What is the price of the Ergonomic Chair?",
+   "expected": [{"source": "products.xlsx", "sheet": "Furniture"}]},
+
+  {"question": "Which supplier sells the Laptop Pro 14?",
+   "expected": [{"source": "products.xlsx", "sheet": "Electronics"}]},
+
+  {"question": "What is RAG?",
+   "expected": [{"source": "notes.txt"}, {"source": "guide.md"}]},
+   {"question": "salary kab milti hai?",
+ "expected": [{"source": "report.pdf", "page": 6}]},
+
+{"question": "What is the price of FUR-002?",
+ "expected": [{"source": "products.xlsx", "sheet": "Furniture"}]},
+
+{"question": "how many days before I can quit?",
+ "expected": [{"source": "report.pdf", "page": 11}]}
+]
