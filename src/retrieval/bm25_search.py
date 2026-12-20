@@ -13,7 +13,7 @@ def build_bm25(chunks):
     tokenized = []
     
     for c in chunks:
-        tokenized.append(c['text'])
+        tokenized.append(tokenize(c['text']))
     return BM25Okapi(tokenized)
 
 #-------------------------------------------------------
