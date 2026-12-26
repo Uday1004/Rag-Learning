@@ -111,7 +111,7 @@ Swapping out the sample files? Delete `data/chroma/` before step 3. Indexing add
 ## 🧭 How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["📄 Raw files<br/>PDF, DOCX, XLSX<br/>MD, TXT, images"] --> B["📝 Convert<br/>to Markdown"]
     B --> C["🧹 Clean"]
     C --> D["✂️ Chunk"]
@@ -234,7 +234,7 @@ Vector search always returns *something*, even when the answer isn't in your dat
 
 </details>
 
-## ✂️ 5 ways to chunk, compared
+## 🔪 5 ways to chunk, compared
 
 All five, run on the same 20 sample documents:
 
@@ -348,7 +348,7 @@ No. Each model has its own vector space, so the scores between them would mean n
 
 </details>
 
-## 🗺️ Roadmap
+## 📍 Roadmap
 
 - [x] Load PDF, DOCX, XLSX, Markdown, text and images
 - [x] Clean and convert to Markdown
