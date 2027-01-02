@@ -29,8 +29,8 @@ def make_id(meta):
 # get_collection - chroma ki table open karna 
 # "Isse aise socho: Chroma ek almirah hai, aur collection uske andar ki ek drawer."
 
+client = chromadb.PersistentClient(path=CHROMA_PATH)
 def get_collection(col_name):
-    client = chromadb.PersistentClient(path=CHROMA_PATH)
     # "Chroma se connect karo, aur data data/chroma/ folder mein disk pe rakho."
     return client.get_or_create_collection(name=col_name, metadata={"hnsw:space": "cosine"}) #
     # get_or_create = "chunks_recursive" naam ki collection hai to kholo, nahi hai to nayi bana do. Pehli baar bhi chalega, dusri baar bhi. #

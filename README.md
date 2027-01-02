@@ -2,9 +2,9 @@
 
 # 🔍 RAG Learning
 
-**The retrieval half of a RAG system, built by hand in Python, one step at a time.**
+**A RAG system built one step at a time: from messy files to a chat app that answers with sources.**
 
-No LangChain. Messy files go in, ranked chunks come out, and you can read every step in between.
+Retrieval is written by hand in Python. The agent uses LangGraph, the API uses FastAPI and the chat screen uses React.
 
 ![Python](https://img.shields.io/badge/Python-3.12+-3776AB?logo=python&logoColor=white)
 ![ChromaDB](https://img.shields.io/badge/ChromaDB-vector_store-FF6F61)
@@ -12,6 +12,7 @@ No LangChain. Messy files go in, ranked chunks come out, and you can read every 
 ![Status](https://img.shields.io/badge/status-learning_in_progress-F5A623)
 
 [Try it](#-try-it-in-2-minutes) •
+[Chat app](#-run-the-chat-app) •
 [How it works](#-how-it-works) •
 [Chunking](#-5-ways-to-chunk-compared) •
 [Search](#-search-keywords-vs-meaning) •
@@ -22,9 +23,6 @@ No LangChain. Messy files go in, ranked chunks come out, and you can read every 
 </div>
 
 ---
-
-> [!NOTE]
-> There's no LLM answering questions yet. This repo covers everything **before** that step: loading, cleaning, chunking, embedding, search and evaluation. Answer generation is on the [roadmap](#-roadmap).
 
 ## 🚀 Try it in 2 minutes
 
@@ -66,10 +64,10 @@ The right spreadsheet comes first. Run every command from the repo root, using `
 ollama pull nomic-embed-text
 ```
 
-**2.** Point `src/config.py` at your own Ollama server:
+**2.** Ollama on another machine? Create a `.env` file in the repo root. Without it, `http://localhost:11434` is used:
 
-```python
-OLLAMA_URL = "http://localhost:11434"
+```text
+OLLAMA_URL=http://your-server:11434
 ```
 
 **3.** Ask questions. The Chroma database is already in the repo, so there's nothing to index first:
@@ -108,6 +106,74 @@ Swapping out the sample files? Delete `data/chroma/` before step 3. Indexing add
 
 </details>
 
+## 💬 Run the chat app
+
+You need [Ollama](https://ollama.com), Node.js and a [Gemini API key](https://aistudio.google.com/apikey).
+
+**1.** Pull the models. `nomic-embed-text` is always needed for search. `qwen2.5:3b` is only needed if you pick Qwen on the screen.
+
+```bash
+ollama pull nomic-embed-text
+ollama pull qwen2.5:3b
+```
+
+**2.** Create `.env` in the repo root. `RAG_API_KEY` is any long random text you choose; it protects your own API.
+
+```text
+OLLAMA_URL=http://localhost:11434
+GEMINI_API=your-gemini-key
+RAG_API_KEY=your-own-random-key
+```
+
+**3.** Start the API:
+
+```bash
+uvicorn src.api.main:app --reload
+```
+
+**4.** Start the screen in a second terminal, then open http://localhost:5173:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+On the screen you can switch between Gemini and Qwen, and between streaming and normal answers. Each answer shows how long it took.
+
+> [!IMPORTANT]
+> With Gemini, your question and the retrieved chunks are sent to Google. Don't use private documents on the free tier.
+
+### How a question is answered
+
+```mermaid
+flowchart LR
+    U(["❓ Question"]) --> API["FastAPI<br/>checks the key"]
+    API --> L["💬 LLM"]
+    L -->|"needs facts"| T["🔎 search_doc<br/>top 5 chunks"]
+    T --> L
+    L -->|"ready"| A["Answer + source"]
+    M[("SQLite<br/>chat memory")] <--> L
+```
+
+The LLM decides whether to search, what to search for and how many times. If the documents don't have the answer, it says so.
+
+| Route | What it does |
+| --- | --- |
+| `GET /health` | Shows that the server is up |
+| `POST /ask` | Returns the full answer as JSON |
+| `POST /ask/stream` | Sends the answer in pieces as plain text |
+
+Both `POST` routes need the `X-API-Key` header and this body. `model` is optional: `gemini` (default) or `qwen`.
+
+```json
+{"question": "When is salary paid?", "thread_id": "chat-1", "model": "gemini"}
+```
+
+The same `thread_id` continues the same chat, even after a restart.
+
+📂 [`src/graph/agent_graph.py`](src/graph/agent_graph.py) · [`src/api/main.py`](src/api/main.py) · [`frontend/src/`](frontend/src)
+
 ## 🧭 How it works
 
 ```mermaid
@@ -122,10 +188,10 @@ flowchart TD
     Q --> G
     F --> R["🎯 Top-k chunks"]
     G --> R
-    R -.-> L["💬 LLM answer<br/>(next)"]
+    R --> L["💬 LLM answer"]
 ```
 
-BM25 and Chroma are two separate searches today. Merging them is the next step.
+The chat app uses the Chroma search. BM25 is a separate search for now; merging the two is on the roadmap.
 
 **Open a stage to see what it does:**
 
@@ -308,6 +374,25 @@ python -m src.evaluation.retrieval_evaluation
 > [!WARNING]
 > Don't read too much into that BM25 score. Thirteen questions is a small test, and most of them reuse the documents' own words, which favours keyword search.
 
+### Are the answers right?
+
+The scores above only check the search. This script asks the agent 15 questions and checks each answer for the key fact:
+
+```bash
+python -m src.evaluation.answer_evaluation
+```
+
+Latest run with Gemini: **14 of 15**. The score can change between runs, because the LLM doesn't write the same answer every time.
+
+The set includes Hinglish, a price calculation, a false claim ("We get 5 work from home days a week, right?") and questions the documents can't answer.
+
+**Known limits:**
+
+- **Maths:** the one miss was a total. The LLM found both prices but added them up wrong (93,298 instead of 59,298). In earlier runs it got the same question right.
+- **Whole-list questions:** "Which is the most expensive product?" passed this time but failed in an earlier run. Search returns 5 chunks, so the LLM may not see every row.
+
+Both need a tool that does the work in code, for example SQL on the product table.
+
 ## 🧩 Quiz yourself
 
 Guess first, then click.
@@ -357,8 +442,12 @@ No. Each model has its own vector space, so the scores between them would mean n
 - [x] NumPy and ChromaDB vector search with metadata filters
 - [x] Hit rate and MRR evaluation
 - [x] BM25 keyword search
+- [x] LLM answers with sources
+- [x] LangGraph agent with chat memory
+- [x] FastAPI with streaming, and a React chat screen
+- [x] Answer evaluation
 - [ ] Hybrid search (BM25 + embeddings)
-- [ ] LLM answers based on the retrieved chunks
+- [ ] SQL tool for questions about whole tables
 - [ ] Guardrails
 - [ ] RAGAS evaluation
 
@@ -378,8 +467,9 @@ Rag-Learning/
 │   ├── embeddings/     # Chunks with vectors
 │   ├── chroma/         # Chroma database
 │   └── eval/           # Test questions
+├── frontend/           # React chat screen
 └── src/
-    ├── config.py       # Ollama URL, model and prefixes
+    ├── config.py       # Ollama URL, models and prefixes
     ├── pipeline.py     # Raw files to chunks
     ├── to_markdown.py  # Converters
     ├── cleaner.py      # Text cleanup
@@ -388,7 +478,10 @@ Rag-Learning/
     ├── embedding/      # Ollama client and similarity demo
     ├── store/          # NumPy and Chroma stores
     ├── retrieval/      # Semantic and BM25 search
-    └── evaluation/     # Hit rate and MRR
+    ├── generate/       # Simplest RAG, without a graph
+    ├── graph/          # LangGraph versions; agent_graph.py is the one in use
+    ├── api/            # FastAPI routes
+    └── evaluation/     # Search scores and answer checks
 ```
 
 </details>
@@ -402,6 +495,7 @@ Rag-Learning/
 2. [`recursive_chunks.py`](src/chunker/recursive_chunks.py): the most useful chunker, with a worked example
 3. [`numpy_store.py`](src/store/numpy_store.py): what a vector database does inside
 4. [`retrieve.py`](src/retrieval/retrieve.py): the pieces working together
+5. [`agent_graph.py`](src/graph/agent_graph.py): the LLM using search as a tool
 
 The code comments are learning notes in Hinglish, often with JavaScript comparisons.
 
@@ -415,7 +509,9 @@ The code comments are learning notes in Hinglish, often with JavaScript comparis
 | Problem | Fix |
 | --- | --- |
 | `No module named 'src'` | Run from the repo root with `python -m src...` |
-| Connection error or timeout on port 11434 | Start Ollama and check `OLLAMA_URL` in `src/config.py` |
+| Connection error or timeout on port 11434 | Start Ollama and check `OLLAMA_URL` in `.env` |
+| `RAG_API_KEY is missing in .env` | Add it to `.env`, then restart the server |
+| 401 from the API | Send the same key as `RAG_API_KEY` in the `X-API-Key` header |
 | 404 from Ollama | Run `ollama pull nomic-embed-text` |
 | Tesseract not found | Only the optional Tesseract demo needs it. Set its path in `src/loader/img_loader.py` |
 | Vision model can't connect | Its URL is set separately, inside `load_image_vision` in `img_loader.py` |

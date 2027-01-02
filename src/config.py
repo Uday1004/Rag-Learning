@@ -1,5 +1,13 @@
 # ollama url + emebedding model (converts chunks to num)
-OLLAMA_URL = "http://100.66.38.105:11434"
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
+
+#--------------------------------------------------------------------
+
 LLM_MODEL = 'qwen2.5:3b'
 EMBED_MODEL = "nomic-embed-text"
 

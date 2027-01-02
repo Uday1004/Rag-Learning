@@ -1,2 +1,5 @@
 venv/
 __pycache__/
+.env
+*.log
+data/memory.sqlite*

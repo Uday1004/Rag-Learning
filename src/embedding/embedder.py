@@ -7,7 +7,7 @@ def embed_texts(texts, model=EMBED_MODEL):
     res = requests.post(
         f"{OLLAMA_URL}/api/embed",
         json={"model":model, "input":texts},
-        timeout=120
+        timeout=(5, 120)
         # timeout=120: VM band ho to script hamesha ke liye atki na rahe, 120 second baad error de de.
     )
     res.raise_for_status()
